@@ -78,7 +78,11 @@
   }
   .qov.show .qcard { opacity: 1; transform: none; transition-delay: .35s; }
   .qcard .who { font-size: clamp(.9rem, 2.6vmin, 1.8rem); font-weight: 800; }
-  .qcard .qtext { font-size: clamp(1.5rem, 5.6vmin, 4.2rem); font-weight: 700; line-height: 1.2; margin-top: .3em; }
+  /* A bit smaller than before, and one or two steps smaller still for long questions, so they fit. */
+  .qcard .qtext { font-size: clamp(1.4rem, 4.9vmin, 3.7rem); font-weight: 700; line-height: 1.2; margin-top: .3em;
+    text-wrap: balance; }
+  .qcard .qtext.long { font-size: clamp(1.3rem, 4.3vmin, 3.2rem); }
+  .qcard .qtext.xlong { font-size: clamp(1.2rem, 3.7vmin, 2.8rem); }
   .qcard .qtext:empty { display: none; }
   .qcard .ans { font-size: clamp(1.5rem, 5.8vmin, 4.4rem); margin-top: .35em; font-weight: 600; }
   .qcard .ans b { color: var(--accent); font-weight: 900; }
@@ -220,7 +224,10 @@
     $("qwho").className = "who who" + who;
     const name = s.names[who];
     $("qwho").textContent = I18N.t(s.phase === "offer" ? "offer_for" : s.phase === "steal" ? "answers_steal" : q.kind === "yesno" ? "yesno_for" : "answers", { name });
-    $("qtext").textContent = q.q || "";
+    const qt = $("qtext"), len = (q.q || "").length;
+    qt.textContent = q.q || "";
+    qt.classList.toggle("long", len > 90 && len <= 170);
+    qt.classList.toggle("xlong", len > 170);
     $("qans").textContent = "";
   }
 
