@@ -132,17 +132,24 @@ def test_correct_wrong_steal_black_flow():
     game.act_correct()
     assert game.cells[1] == g.P0 and game.turn == 1   # ...but B stays on turn
 
-    game.act_pick(cell=2)                    # B again; nobody knows -> black, turn passes
+    game.act_pick(cell=2)                    # B again; nobody knows -> black, B stays on turn
     game.act_wrong()
     game.act_steal_accept()
     game.act_wrong()
-    assert game.cells[2] == g.BLACK and game.turn == 0
+    assert game.cells[2] == g.BLACK and game.turn == 1
 
-    game.act_pick(cell=2)                    # A picks the black cell -> yes/no question
+    game.act_pick(cell=2)                    # B picks the black cell -> yes/no question
     assert game.phase == "yesno" and game.question["kind"] == "yesno"
-    game.act_wrong()                         # wrong -> opponent gets it
-    assert game.cells[2] == g.P1 and game.turn == 1
+    game.act_wrong()                         # wrong -> opponent gets it, B stays on turn
+    assert game.cells[2] == g.P0 and game.turn == 1
     assert game.reveal["outcome"] == "yesno_wrong"
+
+    game.act_pick(cell=4)                    # B gets a black-field question right -> turn passes
+    game.act_wrong(); game.act_steal_decline()
+    assert game.cells[4] == g.BLACK and game.turn == 0   # A passed on answering -> A picks
+    game.act_pick(cell=4)
+    game.act_correct()
+    assert game.cells[4] == g.P0 and game.turn == 1
 
 
 def test_cannot_pick_owned_and_undo():
@@ -165,10 +172,9 @@ def test_full_game_win():
         game.act_pick(cell=cell)            # A
         game.act_correct()
         if k < len(left) - 1:
-            game.act_pick(cell=other[k])    # B answers wrong, A misses too -> black
+            game.act_pick(cell=other[k])    # B answers wrong, A passes -> black, A's turn
             game.act_wrong()
-            game.act_steal_accept()
-            game.act_wrong()
+            game.act_steal_decline()
     assert game.phase == "over" and game.winner == 0 and game.win_cells == sorted(left)
 
 

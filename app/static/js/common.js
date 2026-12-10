@@ -253,7 +253,21 @@ const AZ = (() => {
     brass(E5, 2.05, 1.0, 0.06); brass(G5, 2.05, 1.0, 0.05); brass(130.81, 2.05, 1.0, 0.07);   // final chord + bass
     [1046.5, 1318.5, 1568, 2093].forEach((f, i) => tone(f, 2.1 + i * 0.06, 0.5, "triangle", 0.05));   // sparkle
   }
+  // A field is won: a short bright brass "ta-daa" with a major chord and a little sparkle (~1 s).
+  function fieldWon() {
+    const G4 = 392, C5 = 523.25, E5 = 659.25, G5 = 783.99;
+    brass(G4, 0, 0.12, 0.1); brass(C5, 0.14, 0.6, 0.1);
+    brass(E5, 0.14, 0.6, 0.06); brass(G5, 0.14, 0.6, 0.05);
+    [1046.5, 1318.5, 1568].forEach((f, i) => tone(f, 0.18 + i * 0.07, 0.35, "triangle", 0.06));
+  }
+  // A field is lost (it turns black or goes to the opponent): a sinking brass "wah-wah" (~1.2 s).
+  function fieldLost() {
+    [[392, 0, 0.26], [370, 0.3, 0.26], [349.23, 0.6, 0.6]].forEach(([f, t, d]) => brass(f, t, d, 0.09));
+    tone(98, 0.6, 0.6, "triangle", 0.1);    // low thud under the last note
+  }
   const SOUNDS = {
+    field_won: fieldWon,
+    field_lost: fieldLost,
     pick: () => sweep(260, 1100, 0.6),
     open: () => { tone(784, 0, 0.12, "triangle", 0.12); tone(1175, 0.08, 0.25, "triangle", 0.12); },
     tick: () => click(2200, 0.18),
@@ -266,6 +280,14 @@ const AZ = (() => {
     win: fanfare,
     tie: () => { tone(440, 0, 0.3); tone(440, 0.35, 0.3); },
   };
+  /** The sound for a game event: who got the field decides between "won" and "lost". */
+  function eventSound(s) {
+    const t = s.event.type;
+    if (t === "correct") return "field_won";                          // right answer, also a stolen field
+    if (t === "black") return "field_lost";                           // nobody got it / opponent passed
+    if (t === "wrong") return s.phase === "offer" ? "wrong" : "field_lost";   // wrong on a black field
+    return t;
+  }
   function play(kind) {
     try {
       if (!SOUNDS[kind]) return;
@@ -393,6 +415,6 @@ const AZ = (() => {
     }
   }
 
-  return { createBoard, connect, toast, timeLeft, runTimerBar, runTicker, play, audio, hexPoints,
+  return { createBoard, connect, toast, timeLeft, runTimerBar, runTicker, play, eventSound, audio, hexPoints,
     phaseText, outcomeText, answerText, renderSets, previewSet, clockOffset: 0 };
 })();

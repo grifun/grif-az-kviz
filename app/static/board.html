@@ -338,7 +338,7 @@
     if (s.phase !== "over") { winnerSeq = null; $("winner").hidden = true; }
     showWinner();
 
-    if (fresh && soundHere()) AZ.play(s.event.type);
+    if (fresh && soundHere()) AZ.play(AZ.eventSound(s));
   }
 
   function renderStatus(s, who) {

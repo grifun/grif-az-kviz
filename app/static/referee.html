@@ -245,7 +245,7 @@
     state = s;
     if (I18N.set(s.settings.lang)) showConn();
     document.querySelectorAll("#langswitch button").forEach((b) => b.classList.toggle("on", b.dataset.lang === s.settings.lang));
-    if (prevSeq !== null && s.event.seq !== prevSeq && soundHere()) AZ.play(s.event.type);
+    if (prevSeq !== null && s.event.seq !== prevSeq && soundHere()) AZ.play(AZ.eventSound(s));
     document.title = I18N.t("title_referee", { a: s.names[0], b: s.names[1] });
     if (editing && !["pick", "over"].includes(s.phase)) setEditing(false);
     board.update(s, { clickable: (i) => editing || canPick(i) });

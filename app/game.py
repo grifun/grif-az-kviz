@@ -95,6 +95,10 @@ CUSTOM = "custom"
 SETUP_ONLY = frozenset({"select_sets", "load_questions", "clear_custom"})
 
 
+# Outcomes after which the player on turn picks the next field again.
+KEEP_TURN = {"steal_correct", "black", "yesno_wrong"}
+
+
 class Game:
     def __init__(self, names: list[str], settings: dict, store, selected: list[str] | None = None):
         self.id = "".join(secrets.choice("abcdefghjkmnpqrstuvwxyz23456789") for _ in range(6))
@@ -233,7 +237,10 @@ class Game:
             self._emit("win")
         else:
             self.phase = "pick"
-            if outcome != "steal_correct":   # a stolen field doesn't also earn the next turn
+            # The turn passes only when the player on turn won the field themselves (or the opponent
+            # passed on answering). If the opponent got the field or nobody did, the same player
+            # picks again: steal answered right or wrong, or a wrong answer on a black field.
+            if outcome not in KEEP_TURN:
                 self.turn = 1 - self.turn
             self._emit({"black": "black", "steal_declined": "black", "yesno_wrong": "wrong"}.get(outcome, "correct"))
 
